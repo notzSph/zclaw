@@ -409,8 +409,11 @@ If discovery fails or times out, OpenClaw uses a bundled fallback catalog for:
 - GPT-5.4 mini
 - GPT-5.2
 
-The current bundled harness is `@openai/codex` `0.144.4`. Live model selection
-against that bundled app-server and Codex OAuth confirmed:
+Historical snapshot: the following catalog was observed with
+`@openai/codex` `0.144.4` and Codex OAuth. It is not a claim about the current
+bundled harness or current account availability. The bundled version is tracked
+in `extensions/codex/package.json`; `/codex models` on the running gateway is
+the source of truth for its live catalog.
 
 | Model id              | Default | Hidden | Input modalities | Reasoning efforts        |
 | --------------------- | ------- | ------ | ---------------- | ------------------------ |

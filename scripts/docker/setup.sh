@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-build.sh"
-COMPOSE_FILE="$ROOT_DIR/infra/docker/docker-compose.yml"
+COMPOSE_FILE="$ROOT_DIR/infra/docker/compose.yml"
 EXTRA_COMPOSE_FILE="$ROOT_DIR/infra/docker/docker-compose.extra.yml"
 ENV_FILE="$ROOT_DIR/infra/secret/.env"
 mkdir -p "$ROOT_DIR/infra/secret"
@@ -259,7 +259,7 @@ fi
 
 validate_mount_path_value "AGENT_ROOT" "$AGENT_ROOT"
 ZCLAW_CONFIG_DIR="${ZCLAW_CONFIG_DIR:-$AGENT_ROOT/data}"
-ZCLAW_WORKSPACE_DIR="${ZCLAW_WORKSPACE_DIR:-$AGENT_ROOT/data/workspace}"
+ZCLAW_WORKSPACE_DIR="${ZCLAW_WORKSPACE_DIR:-$AGENT_ROOT/data/workspaces/main}"
 
 validate_mount_path_value "ZCLAW_CONFIG_DIR" "$ZCLAW_CONFIG_DIR"
 validate_mount_path_value "ZCLAW_WORKSPACE_DIR" "$ZCLAW_WORKSPACE_DIR"

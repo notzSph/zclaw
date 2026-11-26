@@ -131,8 +131,18 @@ export async function buildCodexProviderCatalog(
       onDiscoveryFailure: options.onDiscoveryFailure,
     });
   }
+  const discoveredIds = new Set(discovered.map((model) => model.id));
+  const models =
+    discovered.length > 0
+      ? [
+          ...discovered,
+          ...FALLBACK_CODEX_MODELS.filter(
+            (model) => model.id.startsWith("gpt-6.") && !discoveredIds.has(model.id),
+          ),
+        ]
+      : FALLBACK_CODEX_MODELS;
   return {
-    provider: buildCodexProviderConfig(discovered.length > 0 ? discovered : FALLBACK_CODEX_MODELS),
+    provider: buildCodexProviderConfig(models),
   };
 }
 
@@ -214,6 +224,7 @@ function shouldSkipLiveDiscovery(env: NodeJS.ProcessEnv = process.env): boolean 
 function shouldDefaultToReasoningModel(modelId: string): boolean {
   const lower = modelId.toLowerCase();
   return (
+    lower.startsWith("gpt-6") ||
     lower.startsWith("gpt-5") ||
     lower.startsWith("o1") ||
     lower.startsWith("o3") ||
@@ -224,6 +235,7 @@ function shouldDefaultToReasoningModel(modelId: string): boolean {
 function isKnownXHighCodexModel(modelId: string): boolean {
   const lower = modelId.trim().toLowerCase();
   return (
+    lower.startsWith("gpt-6") ||
     lower.startsWith("gpt-5") ||
     lower.startsWith("o3") ||
     lower.startsWith("o4") ||
@@ -238,6 +250,13 @@ function isKnownXHighCodexModel(modelId: string): boolean {
 export function isModernCodexModel(modelId: string): boolean {
   const lower = modelId.trim().toLowerCase();
   return (
-    lower === "gpt-5.5" || lower === "gpt-5.4" || lower === "gpt-5.4-mini" || lower === "gpt-5.2"
+    lower === "gpt-6.1-sol" ||
+    lower === "gpt-6.1-terra" ||
+    lower === "gpt-6.2-sol" ||
+    lower === "gpt-6.2-astra" ||
+    lower === "gpt-5.5" ||
+    lower === "gpt-5.4" ||
+    lower === "gpt-5.4-mini" ||
+    lower === "gpt-5.2"
   );
 }
