@@ -1,5 +1,10 @@
 import type { ProviderThinkingProfile } from "openclaw/plugin-sdk/plugin-entry";
-import { OPENAI_GPT_61_SOL_MODEL_ID } from "./model-route-contract.js";
+import {
+  OPENAI_GPT_61_SOL_MODEL_ID,
+  OPENAI_GPT_61_TERRA_MODEL_ID,
+  OPENAI_GPT_62_ASTRA_MODEL_ID,
+  OPENAI_GPT_62_SOL_MODEL_ID,
+} from "./model-route-contract.js";
 
 const OPENAI_THINKING_BASE_LEVELS = [
   { id: "off" },
@@ -10,6 +15,9 @@ const OPENAI_THINKING_BASE_LEVELS = [
 ] as const satisfies ProviderThinkingProfile["levels"];
 
 const OPENAI_XHIGH_MODEL_IDS = [
+  OPENAI_GPT_62_ASTRA_MODEL_ID,
+  OPENAI_GPT_62_SOL_MODEL_ID,
+  OPENAI_GPT_61_TERRA_MODEL_ID,
   "gpt-5.6",
   "gpt-5.5",
   "gpt-5.5-pro",
@@ -21,6 +29,9 @@ const OPENAI_XHIGH_MODEL_IDS = [
 ] as const;
 
 const OPENAI_CODEX_XHIGH_MODEL_IDS = [
+  OPENAI_GPT_62_ASTRA_MODEL_ID,
+  OPENAI_GPT_62_SOL_MODEL_ID,
+  OPENAI_GPT_61_TERRA_MODEL_ID,
   "gpt-5.6",
   "gpt-5.5",
   "gpt-5.5-pro",
@@ -49,7 +60,10 @@ function buildOpenAIThinkingProfile(params: {
     modelId === "gpt-6-astra" ||
     modelId === "gpt-6-sol" ||
     modelId === "gpt-6-luna" ||
-    modelId === OPENAI_GPT_61_SOL_MODEL_ID
+    modelId === OPENAI_GPT_61_SOL_MODEL_ID ||
+    modelId === OPENAI_GPT_61_TERRA_MODEL_ID ||
+    modelId === OPENAI_GPT_62_SOL_MODEL_ID ||
+    modelId === OPENAI_GPT_62_ASTRA_MODEL_ID
   ) {
     if (modelId === OPENAI_GPT_61_SOL_MODEL_ID) {
       return {
@@ -57,9 +71,22 @@ function buildOpenAIThinkingProfile(params: {
         defaultLevel: "medium",
       };
     }
+    if (modelId === OPENAI_GPT_61_TERRA_MODEL_ID) {
+      return {
+        levels: [
+          { id: "off" },
+          { id: "low" },
+          { id: "medium" },
+          { id: "high" },
+          { id: "xhigh" },
+          { id: "max" },
+        ],
+        defaultLevel: "medium",
+      };
+    }
     return {
       levels: [
-        ...(modelId === "gpt-6-astra" ? [] : [{ id: "off" as const }]),
+        ...(modelId === "gpt-6-sol" || modelId === "gpt-6-luna" ? [{ id: "off" as const }] : []),
         { id: "low" },
         { id: "medium" },
         { id: "high" },

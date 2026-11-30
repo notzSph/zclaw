@@ -15,7 +15,11 @@ import { isOpenAIApiBaseUrl, OPENAI_CODEX_RESPONSES_BASE_URL } from "./base-url.
 import { applyOpenAIConfig, OPENAI_DEFAULT_MODEL } from "./default-models.js";
 import {
   isOpenAIGpt56VariantModelId,
+  OPENAI_GPT_6_MODERN_MODEL_IDS,
   OPENAI_GPT_61_SOL_MODEL_ID,
+  OPENAI_GPT_61_TERRA_MODEL_ID,
+  OPENAI_GPT_62_ASTRA_MODEL_ID,
+  OPENAI_GPT_62_SOL_MODEL_ID,
   OPENAI_GPT_56_MODEL_ID,
   OPENAI_GPT_56_VARIANT_MODEL_IDS,
 } from "./model-route-contract.js";
@@ -46,6 +50,24 @@ const OPENAI_GPT_61_SOL_COST = {
   output: 10,
   cacheRead: 0.1,
   cacheWrite: 2.5,
+} as const;
+const OPENAI_GPT_61_TERRA_COST = {
+  input: 1,
+  output: 5,
+  cacheRead: 0.05,
+  cacheWrite: 1.25,
+} as const;
+const OPENAI_GPT_62_SOL_COST = {
+  input: 2,
+  output: 10,
+  cacheRead: 0.1,
+  cacheWrite: 2.5,
+} as const;
+const OPENAI_GPT_62_ASTRA_COST = {
+  input: 8,
+  output: 40,
+  cacheRead: 0.4,
+  cacheWrite: 10,
 } as const;
 const OPENAI_CODEX_PROVIDER_ID = "openai-codex";
 const OPENAI_GPT_55_PRO_CONTEXT_TOKENS = 1_000_000;
@@ -86,7 +108,7 @@ const OPENAI_CHAT_LATEST_TEMPLATE_MODEL_IDS = [
   "gpt-5.2",
 ] as const;
 const OPENAI_MODERN_MODEL_IDS = [
-  OPENAI_GPT_61_SOL_MODEL_ID,
+  ...OPENAI_GPT_6_MODERN_MODEL_IDS,
   OPENAI_GPT_56_MODEL_ID,
   ...OPENAI_GPT_56_VARIANT_MODEL_IDS,
   OPENAI_CHAT_LATEST_MODEL_ID,
@@ -122,10 +144,12 @@ function shouldUseConfiguredCodexOAuthRoute(params: {
   const modelId = normalizeLowercaseStringOrEmpty(params.modelId);
   return (
     hasConfiguredOpenAICodexOAuth(params.cfg) &&
-    (modelId === "gpt-6-astra" ||
+    (OPENAI_GPT_6_MODERN_MODEL_IDS.includes(
+      modelId as (typeof OPENAI_GPT_6_MODERN_MODEL_IDS)[number],
+    ) ||
+      modelId === "gpt-6-astra" ||
       modelId === "gpt-6-sol" ||
       modelId === "gpt-6-luna" ||
-      modelId === OPENAI_GPT_61_SOL_MODEL_ID ||
       isOpenAIGpt56VariantModelId(modelId) ||
       modelId === OPENAI_GPT_55_MODEL_ID ||
       modelId === OPENAI_GPT_55_PRO_MODEL_ID ||
@@ -187,21 +211,30 @@ function resolveOpenAIGptForwardCompatModel(ctx: ProviderResolveDynamicModelCont
   const lower = normalizeLowercaseStringOrEmpty(trimmedModelId);
 
   if (
-    (lower === "gpt-6-astra" ||
+    (OPENAI_GPT_6_MODERN_MODEL_IDS.includes(
+      lower as (typeof OPENAI_GPT_6_MODERN_MODEL_IDS)[number],
+    ) ||
+      lower === "gpt-6-astra" ||
       lower === "gpt-6-sol" ||
-      lower === "gpt-6-luna" ||
-      lower === OPENAI_GPT_61_SOL_MODEL_ID) &&
+      lower === "gpt-6-luna") &&
     hasConfiguredOpenAICodexOAuth(ctx.config)
   ) {
     const name =
-      lower === "gpt-6-sol"
-        ? "GPT-6 Sol"
-        : lower === "gpt-6-luna"
-          ? "GPT-6 Luna"
-          : lower === OPENAI_GPT_61_SOL_MODEL_ID
-            ? "GPT-6.1 Sol"
-            : "GPT-6 Astra";
-    const supportsNone = lower !== "gpt-6-astra" && lower !== OPENAI_GPT_61_SOL_MODEL_ID;
+      lower === OPENAI_GPT_61_SOL_MODEL_ID
+        ? "GPT-6.1 Sol"
+        : lower === OPENAI_GPT_61_TERRA_MODEL_ID
+          ? "GPT-6.1 Terra"
+          : lower === OPENAI_GPT_62_SOL_MODEL_ID
+            ? "GPT-6.2 Sol"
+            : lower === OPENAI_GPT_62_ASTRA_MODEL_ID
+              ? "GPT-6.2 Astra"
+              : lower === "gpt-6-sol"
+                ? "GPT-6 Sol"
+                : lower === "gpt-6-luna"
+                  ? "GPT-6 Luna"
+                  : "GPT-6 Astra";
+    const supportsNone =
+      lower === OPENAI_GPT_61_TERRA_MODEL_ID || lower === "gpt-6-sol" || lower === "gpt-6-luna";
     return normalizeModelCompat({
       id: trimmedModelId,
       name,
@@ -216,12 +249,11 @@ function resolveOpenAIGptForwardCompatModel(ctx: ProviderResolveDynamicModelCont
       maxTokens: OPENAI_GPT_61_MAX_TOKENS,
       thinkingLevelMap:
         lower === OPENAI_GPT_61_SOL_MODEL_ID
-          ? { low: "low", medium: "medium", high: "high", xhigh: "xhigh", max: "max" }
+          ? { low: "low", medium: "medium", high: "high", xhigh: "xhigh" }
           : {
               off: supportsNone ? "none" : "low",
               minimal: "low",
               xhigh: "xhigh",
-              max: "max",
             },
       compat: {
         supportsReasoningEffort: true,
@@ -232,21 +264,50 @@ function resolveOpenAIGptForwardCompatModel(ctx: ProviderResolveDynamicModelCont
       },
     } as ProviderRuntimeModel);
   }
-  if (lower === OPENAI_GPT_61_SOL_MODEL_ID) {
+  if (
+    OPENAI_GPT_6_MODERN_MODEL_IDS.includes(lower as (typeof OPENAI_GPT_6_MODERN_MODEL_IDS)[number])
+  ) {
+    const cost =
+      lower === OPENAI_GPT_61_SOL_MODEL_ID
+        ? OPENAI_GPT_61_SOL_COST
+        : lower === OPENAI_GPT_61_TERRA_MODEL_ID
+          ? OPENAI_GPT_61_TERRA_COST
+          : lower === OPENAI_GPT_62_SOL_MODEL_ID
+            ? OPENAI_GPT_62_SOL_COST
+            : OPENAI_GPT_62_ASTRA_COST;
+    const supportedReasoningEfforts =
+      lower === OPENAI_GPT_61_TERRA_MODEL_ID
+        ? (["none", "low", "medium", "high", "xhigh", "max"] as const)
+        : (["low", "medium", "high", "xhigh", "max"] as const);
+    const thinkingLevelMap = {
+      ...(lower === OPENAI_GPT_61_TERRA_MODEL_ID ? { off: "none" } : {}),
+      low: "low",
+      medium: "medium",
+      high: "high",
+      xhigh: "xhigh",
+    };
     return normalizeModelCompat({
       id: trimmedModelId,
-      name: "GPT-6.1 Sol",
+      name:
+        lower === OPENAI_GPT_61_SOL_MODEL_ID
+          ? "GPT-6.1 Sol"
+          : lower === OPENAI_GPT_61_TERRA_MODEL_ID
+            ? "GPT-6.1 Terra"
+            : lower === OPENAI_GPT_62_SOL_MODEL_ID
+              ? "GPT-6.2 Sol"
+              : "GPT-6.2 Astra",
       provider: PROVIDER_ID,
       api: "openai-responses",
       baseUrl: "https://api.openai.com/v1",
       reasoning: true,
       input: ["text", "image"],
-      cost: OPENAI_GPT_61_SOL_COST,
+      cost,
       contextWindow: OPENAI_GPT_61_CONTEXT_TOKENS,
       maxTokens: OPENAI_GPT_61_MAX_TOKENS,
+      thinkingLevelMap,
       compat: {
         supportsReasoningEffort: true,
-        supportedReasoningEfforts: ["low", "medium", "high", "xhigh", "max"],
+        supportedReasoningEfforts,
         supportsTemperature: false,
       },
     } as ProviderRuntimeModel);

@@ -36,6 +36,38 @@ export const FALLBACK_CODEX_MODELS = [
     inputModalities: ["text", "image"],
     supportedReasoningEfforts: ["low", "medium", "high", "xhigh"],
   },
+  {
+    id: "gpt-6.1-sol",
+    model: "gpt-6.1-sol",
+    displayName: "GPT-6.1 Sol",
+    description: "GPT-6.1 Sol",
+    inputModalities: ["text", "image"],
+    supportedReasoningEfforts: ["low", "medium", "high", "xhigh"],
+  },
+  {
+    id: "gpt-6.1-terra",
+    model: "gpt-6.1-terra",
+    displayName: "GPT-6.1 Terra",
+    description: "GPT-6.1 Terra",
+    inputModalities: ["text", "image"],
+    supportedReasoningEfforts: ["low", "medium", "high", "xhigh"],
+  },
+  {
+    id: "gpt-6.2-sol",
+    model: "gpt-6.2-sol",
+    displayName: "GPT-6.2 Sol",
+    description: "GPT-6.2 Sol",
+    inputModalities: ["text", "image"],
+    supportedReasoningEfforts: ["low", "medium", "high", "xhigh", "max"],
+  },
+  {
+    id: "gpt-6.2-astra",
+    model: "gpt-6.2-astra",
+    displayName: "GPT-6.2 Astra",
+    description: "GPT-6.2 Astra",
+    inputModalities: ["text", "image"],
+    supportedReasoningEfforts: ["low", "medium", "high", "xhigh", "max"],
+  },
 ] satisfies CodexAppServerModel[];
 
 export function buildCodexModelDefinition(model: {
@@ -75,6 +107,7 @@ export function buildCodexProviderConfig(models: CodexAppServerModel[]): ModelPr
 function shouldDefaultToReasoningModel(modelId: string): boolean {
   const lower = modelId.toLowerCase();
   return (
+    lower.startsWith("gpt-6") ||
     lower.startsWith("gpt-5") ||
     lower.startsWith("o1") ||
     lower.startsWith("o3") ||
