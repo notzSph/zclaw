@@ -49,7 +49,7 @@ The Gateway can host **one agent** (default) or **many agents** side-by-side.
 
 - Config: `~/.zclaw/zclaw.json` (or `OPENCLAW_CONFIG_PATH`)
 - State dir: `~/.zclaw` (or `OPENCLAW_STATE_DIR`)
-- Workspace: `~/.zclaw/workspace` (or `~/.zclaw/workspace-<agentId>`)
+- Workspace: `~/.zclaw/data/workspaces/<agentId>`
 - Agent dir: `~/.zclaw/agents/<agentId>/agent` (or `agents.list[].agentDir`)
 - Sessions: `~/.zclaw/agents/<agentId>/sessions`
 
@@ -59,7 +59,7 @@ If you do nothing, OpenClaw runs a single agent:
 
 - `agentId` defaults to **`main`**.
 - Sessions are keyed as `agent:main:<mainKey>`.
-- Workspace defaults to `~/.zclaw/workspace` (or `~/.zclaw/workspace-<profile>` when `OPENCLAW_PROFILE` is set).
+- Workspace defaults to `~/.zclaw/data/workspaces/main`.
 - State defaults to `~/.zclaw/agents/main/agent`.
 
 ## Agent helper
