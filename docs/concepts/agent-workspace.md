@@ -19,15 +19,16 @@ When sandboxing is enabled and `workspaceAccess` is not `"rw"`, tools operate in
 
 ## Default location
 
-- Default: `~/.zclaw/workspace`
-- If `OPENCLAW_PROFILE` is set and not `"default"`, the default becomes `~/.zclaw/workspace-<profile>`.
+- Default: `~/.zclaw/data/workspaces/main`
+- Additional agents default to `~/.zclaw/data/workspaces/<agentId>`.
+- `OPENCLAW_STATE_DIR` changes the parent directory used for these defaults.
 - Override in `~/.zclaw/zclaw.json`:
 
 ```json5
 {
   agents: {
     defaults: {
-      workspace: "~/.zclaw/workspace",
+      workspace: "~/.zclaw/data/workspaces/main",
     },
   },
 }

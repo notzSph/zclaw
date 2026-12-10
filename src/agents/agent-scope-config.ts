@@ -8,7 +8,6 @@ import type { OpenClawConfig } from "../config/types.js";
 import { DEFAULT_AGENT_ID, normalizeAgentId } from "../routing/session-key.js";
 import { readStringValue } from "../shared/string-coerce.js";
 import { resolveUserPath } from "../utils.js";
-import { resolveDefaultAgentWorkspaceDir } from "./workspace-default.js";
 
 type AgentEntry = NonNullable<NonNullable<OpenClawConfig["agents"]>["list"]>[number];
 
@@ -161,19 +160,15 @@ export function resolveAgentWorkspaceDir(
   if (configured) {
     return stripNullBytes(resolveUserPath(configured, env));
   }
-  const defaultAgentId = resolveDefaultAgentId(cfg);
   const fallback = cfg.agents?.defaults?.workspace?.trim();
-  if (id === defaultAgentId) {
-    if (fallback) {
-      return stripNullBytes(resolveUserPath(fallback, env));
-    }
-    return stripNullBytes(resolveDefaultAgentWorkspaceDir(env));
-  }
   if (fallback) {
-    return stripNullBytes(path.join(resolveUserPath(fallback, env), id));
+    const resolvedFallback = resolveUserPath(fallback, env);
+    return stripNullBytes(
+      id === resolveDefaultAgentId(cfg) ? resolvedFallback : path.join(resolvedFallback, id),
+    );
   }
   const stateDir = resolveStateDir(env);
-  return stripNullBytes(path.join(stateDir, `workspace-${id}`));
+  return stripNullBytes(path.join(stateDir, "data", "workspaces", id));
 }
 
 export function resolveAgentDir(
