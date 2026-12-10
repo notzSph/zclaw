@@ -20,6 +20,10 @@ function expectStaticFallbackCatalog(
     "gpt-5.5",
     "gpt-5.4-mini",
     "gpt-5.2",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6.2-sol",
+    "gpt-6.2-astra",
   ]);
 }
 

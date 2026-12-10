@@ -36,7 +36,11 @@ import {
 import { OPENAI_CODEX_DEFAULT_MODEL } from "./default-models.js";
 import {
   isOpenAIGpt56VariantModelId,
+  OPENAI_GPT_6_MODERN_MODEL_IDS,
   OPENAI_GPT_61_SOL_MODEL_ID,
+  OPENAI_GPT_61_TERRA_MODEL_ID,
+  OPENAI_GPT_62_ASTRA_MODEL_ID,
+  OPENAI_GPT_62_SOL_MODEL_ID,
   OPENAI_GPT_56_VARIANT_MODEL_IDS,
 } from "./model-route-contract.js";
 import { resolveCodexAuthIdentity } from "./openai-codex-auth-identity.js";
@@ -112,7 +116,7 @@ const OPENAI_CODEX_GPT_55_PRO_TEMPLATE_MODEL_IDS = [
   ...OPENAI_CODEX_GPT_54_TEMPLATE_MODEL_IDS,
 ] as const;
 const OPENAI_CODEX_MODERN_MODEL_IDS = [
-  OPENAI_GPT_61_SOL_MODEL_ID,
+  ...OPENAI_GPT_6_MODERN_MODEL_IDS,
   OPENAI_CODEX_GPT_55_MODEL_ID,
   OPENAI_CODEX_GPT_55_PRO_MODEL_ID,
   OPENAI_CODEX_GPT_54_MODEL_ID,
@@ -183,20 +187,29 @@ function resolveCodexForwardCompatModel(ctx: ProviderResolveDynamicModelContext)
   const lower = normalizeLowercaseStringOrEmpty(trimmedModelId);
 
   if (
+    OPENAI_GPT_6_MODERN_MODEL_IDS.includes(
+      lower as (typeof OPENAI_GPT_6_MODERN_MODEL_IDS)[number],
+    ) ||
     lower === "gpt-6-astra" ||
     lower === "gpt-6-sol" ||
-    lower === "gpt-6-luna" ||
-    lower === OPENAI_GPT_61_SOL_MODEL_ID
+    lower === "gpt-6-luna"
   ) {
     const name =
-      lower === "gpt-6-sol"
-        ? "GPT-6 Sol"
-        : lower === "gpt-6-luna"
-          ? "GPT-6 Luna"
-          : lower === OPENAI_GPT_61_SOL_MODEL_ID
-            ? "GPT-6.1 Sol"
-            : "GPT-6 Astra";
-    const supportsNone = lower !== "gpt-6-astra" && lower !== OPENAI_GPT_61_SOL_MODEL_ID;
+      lower === OPENAI_GPT_61_SOL_MODEL_ID
+        ? "GPT-6.1 Sol"
+        : lower === OPENAI_GPT_61_TERRA_MODEL_ID
+          ? "GPT-6.1 Terra"
+          : lower === OPENAI_GPT_62_SOL_MODEL_ID
+            ? "GPT-6.2 Sol"
+            : lower === OPENAI_GPT_62_ASTRA_MODEL_ID
+              ? "GPT-6.2 Astra"
+              : lower === "gpt-6-sol"
+                ? "GPT-6 Sol"
+                : lower === "gpt-6-luna"
+                  ? "GPT-6 Luna"
+                  : "GPT-6 Astra";
+    const supportsNone =
+      lower === OPENAI_GPT_61_TERRA_MODEL_ID || lower === "gpt-6-sol" || lower === "gpt-6-luna";
     return normalizeModelCompat({
       id: trimmedModelId,
       name,
@@ -212,12 +225,11 @@ function resolveCodexForwardCompatModel(ctx: ProviderResolveDynamicModelContext)
       maxTokens: 128_000,
       thinkingLevelMap:
         lower === OPENAI_GPT_61_SOL_MODEL_ID
-          ? { low: "low", medium: "medium", high: "high", xhigh: "xhigh", max: "max" }
+          ? { low: "low", medium: "medium", high: "high", xhigh: "xhigh" }
           : {
               off: supportsNone ? "none" : "low",
               minimal: "low",
               xhigh: "xhigh",
-              max: "max",
             },
       compat: {
         supportsReasoningEffort: true,
@@ -624,7 +636,7 @@ export function buildOpenAICodexProviderPlugin(): ProviderPlugin {
       }
       const id = ctx.modelId.trim().toLowerCase();
       return [
-        OPENAI_GPT_61_SOL_MODEL_ID,
+        ...OPENAI_GPT_6_MODERN_MODEL_IDS,
         ...OPENAI_GPT_56_VARIANT_MODEL_IDS,
         OPENAI_CODEX_GPT_55_MODEL_ID,
         OPENAI_CODEX_GPT_55_PRO_MODEL_ID,
@@ -667,6 +679,16 @@ export function buildOpenAICodexProviderPlugin(): ProviderPlugin {
         templateIds: OPENAI_CODEX_GPT_55_PRO_TEMPLATE_MODEL_IDS,
       });
       return [
+        ...OPENAI_GPT_6_MODERN_MODEL_IDS.map((id) =>
+          buildOpenAISyntheticCatalogEntry(gpt54Template, {
+            id,
+            reasoning: true,
+            input: ["text", "image"],
+            contextWindow: OPENAI_CODEX_GPT_61_CONTEXT_TOKENS,
+            contextTokens: 272_000,
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+          }),
+        ),
         ...OPENAI_GPT_56_VARIANT_MODEL_IDS.map((id) =>
           buildOpenAISyntheticCatalogEntry(gpt54Template, {
             id,
