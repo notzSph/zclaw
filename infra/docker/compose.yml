@@ -10,6 +10,7 @@ services:
         ZCLAW_EXTENSIONS: ${ZCLAW_EXTENSIONS:-codex}
         ZCLAW_DOCKER_APT_PACKAGES: ${ZCLAW_DOCKER_APT_PACKAGES:-openssh-client}
         OPENCLAW_INSTALL_BROWSER: ${OPENCLAW_INSTALL_BROWSER:-1}
+        ZCLAW_INSTALL_DOCKER_CLI: "1"
     env_file:
       - path: ../secret/.env
         required: false
@@ -21,7 +22,7 @@ services:
       SSH_AUTH_SOCK: /run/ssh-agent
 
       ZCLAW_CONFIG_DIR: /home/node/.zclaw
-      ZCLAW_WORKSPACE_DIR: /home/node/.zclaw/workspace
+      ZCLAW_WORKSPACE_DIR: /home/node/workspaces/main
 
       OPENCLAW_AGENT_RUNTIME: pi
       ZCLAW_AGENT_RUNTIME: pi
@@ -45,14 +46,20 @@ services:
       TZ: ${ZCLAW_TZ:-UTC}
 
     volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
       - "${ZCLAW_CONFIG_DIR:-${AGENT_ROOT:?Set AGENT_ROOT in .env}/data}:/home/node/.zclaw"
-      - "${ZCLAW_WORKSPACE_DIR:-${AGENT_ROOT:?Set AGENT_ROOT in .env}/data/workspace}:/home/node/.zclaw/workspace"
+      - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/data/workspaces:/home/node/workspaces"
       - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/zclaw:/work/zclaw"
       - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/zruntime:/work/zruntime"
       - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/data/secrets/.env.wp:/run/secrets/.env.wp:ro"
       - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/zrag:/work/zrag"
       - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/zjev:/work/zjev"
       - "${PROJECTS_ROOT:?Set PROJECTS_ROOT in .env}:/work/projects"
+      - "${PROJECTS_ROOT:?Set PROJECTS_ROOT in .env}:${PROJECTS_ROOT:?Set PROJECTS_ROOT in .env}:rw"
+      - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/data/config:${AGENT_ROOT:?Set AGENT_ROOT in .env}/data/config:rw"
+
+    group_add:
+      - "${DOCKER_GID:?Set DOCKER_GID in infra/secret/.env}"
 
     cap_drop:
       - NET_RAW
@@ -109,7 +116,7 @@ services:
       TERM: xterm-256color
 
       ZCLAW_CONFIG_DIR: /home/node/.zclaw
-      ZCLAW_WORKSPACE_DIR: /home/node/.zclaw/workspace
+      ZCLAW_WORKSPACE_DIR: /home/node/workspaces/main
 
       OPENCLAW_AGENT_RUNTIME: pi
       ZCLAW_AGENT_RUNTIME: pi
@@ -126,7 +133,7 @@ services:
 
     volumes:
       - "${ZCLAW_CONFIG_DIR:-${AGENT_ROOT:?Set AGENT_ROOT in .env}/data}:/home/node/.zclaw"
-      - "${ZCLAW_WORKSPACE_DIR:-${AGENT_ROOT:?Set AGENT_ROOT in .env}/data/workspace}:/home/node/.zclaw/workspace"
+      - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/data/workspaces:/home/node/workspaces"
       - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/zclaw:/work/zclaw"
       - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/zruntime:/work/zruntime"
       - "${AGENT_ROOT:?Set AGENT_ROOT in .env}/data/secrets/.env.wp:/run/secrets/.env.wp:ro"

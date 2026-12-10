@@ -1,0 +1,40 @@
+# Shared development sandbox for the zAccounting, zTrading, and zCRM agents.
+# The container is isolated from Gateway environment variables and host paths
+# outside the agent's mounted repository.
+
+FROM node:24-bookworm-slim AS node
+
+FROM eclipse-temurin:21-jdk-jammy AS java
+
+FROM python:3.13-slim-bookworm
+
+COPY --from=node /usr/local /usr/local
+COPY --from=java /opt/java/openjdk /opt/java/openjdk
+
+ENV JAVA_HOME=/opt/java/openjdk
+ENV PATH="/opt/java/openjdk/bin:/usr/local/bin:${PATH}"
+ENV npm_config_cache=/tmp/npm-cache
+ENV PIP_CACHE_DIR=/tmp/pip-cache
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bash \
+        build-essential \
+        ca-certificates \
+        curl \
+        git \
+        jq \
+        libasound2 \
+        libfontconfig1 \
+        libfreetype6 \
+        libpq-dev \
+        pkg-config \
+        postgresql-client \
+        ripgrep \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 1000 --shell /bin/bash sandbox
+
+USER sandbox
+WORKDIR /home/sandbox
+
+CMD ["sleep", "infinity"]

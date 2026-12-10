@@ -259,7 +259,7 @@ fi
 
 validate_mount_path_value "AGENT_ROOT" "$AGENT_ROOT"
 ZCLAW_CONFIG_DIR="${ZCLAW_CONFIG_DIR:-$AGENT_ROOT/data}"
-ZCLAW_WORKSPACE_DIR="${ZCLAW_WORKSPACE_DIR:-$AGENT_ROOT/data/workspace}"
+ZCLAW_WORKSPACE_DIR="${ZCLAW_WORKSPACE_DIR:-$AGENT_ROOT/data/workspaces/main}"
 
 validate_mount_path_value "ZCLAW_CONFIG_DIR" "$ZCLAW_CONFIG_DIR"
 validate_mount_path_value "ZCLAW_WORKSPACE_DIR" "$ZCLAW_WORKSPACE_DIR"

@@ -257,13 +257,11 @@ For gotchas and troubleshooting, see [Bonjour discovery](/gateway/bonjour).
 
 ### Storage and persistence
 
-Docker Compose bind-mounts `ZCLAW_CONFIG_DIR` to `/home/node/.zclaw` and
-`ZCLAW_WORKSPACE_DIR` to `/home/node/.zclaw/workspace`, so those paths
-survive container replacement. When either variable is unset, the bundled
-`infra/docker/compose.yml` falls back to `${HOME}/.zclaw` (and
-`${HOME}/.zclaw/workspace` for the workspace mount), or `/tmp/.zclaw`
-when `HOME` itself is also missing. That keeps `sudo docker compose up` from
-emitting an empty-source volume spec on bare environments.
+Docker Compose bind-mounts `ZCLAW_CONFIG_DIR` to `/home/node/.zclaw` and the
+shared `$AGENT_ROOT/data/workspaces` directory to `/home/node/workspaces`.
+The main agent uses `/home/node/workspaces/main`; each other agent uses its
+own sibling directory. The Docker setup script defaults its host-side
+`ZCLAW_WORKSPACE_DIR` to `$AGENT_ROOT/data/workspaces/main`.
 
 That mounted config directory is where OpenClaw keeps:
 

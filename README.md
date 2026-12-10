@@ -30,7 +30,8 @@ Set `PROJECTS_ROOT` to the host directory containing project checkouts. Compose 
 Expected host layout beneath `$AGENT_ROOT`:
 
 ```text
-data/                    # private config, secrets, workspace, and state
+data/                    # private config, secrets, workspaces, and state
+data/workspaces/<agent>/ # persistent workspace for each agent
 data/secrets/runtime.env # required runtime secrets
 zclaw/                   # source checkout
 zruntime/                # optional custom runtime and MCP services
